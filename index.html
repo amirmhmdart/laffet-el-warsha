@@ -1,47 +1,59 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>لفّة الورشة</title>
-<meta name="claude:search" content="A playable 3D armed racing prototype in Egyptian Arabic for Mac and PC: tiny realistic Egyptian microbuses and taxis race three laps round a giant car workshop, over a plank ramp, across an inspection pit and through an exhaust pipe, picking up a spark plug, burnt oil and air horns that bolt onto the roof. Full keyboard controls: drive, reverse, handbrake drift, fire. Tiny cars battle race game.">
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><title>The dye yard</title>
+<meta name="description" content="Tiny armed cars, a yard of dye powder, three laps. Drift to cool your guns."><meta property="og:type" content="website"><meta property="og:title" content="The dye yard"><meta property="og:description" content="Tiny armed cars, a yard of dye powder, three laps. Drift to cool your guns."><meta property="og:url" content="https://amirmhmdart.github.io/laffet-el-warsha/"><meta property="og:image" content="https://amirmhmdart.github.io/laffet-el-warsha/cover.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap">
-<meta property="og:type" content="website"><meta property="og:title" content="لفّة الورشة"><meta property="og:description" content="سباق ميكروباصات مسلّحة قد كف الإيد جوه ورشة. 3 لفات، والبوجيه بيطير."><meta property="og:url" content="https://amirmhmdart.github.io/laffet-el-warsha/"><meta property="og:image" content="https://amirmhmdart.github.io/laffet-el-warsha/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
 <style>
-:root{--red:#c1281c;--cream:#f3ead4;--ink:#1c1712;--teal:#0f4f5c}
+:root{--cream:#f4ead5;--ink:#17120f;--mag:#cf1264;--tur:#f0a21a;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#14110e;color:var(--cream);font:400 16px/1.5 Alexandria,"Segoe UI",Tahoma,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1320;color:var(--cream);font:500 16px/1.45 Rubik,"Segoe UI",Tahoma,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 [hidden]{display:none!important}
-#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px #000a}
-#place{position:absolute;top:18px;right:22px;font-weight:800;line-height:1}#place b{font-size:64px}#place span{font-size:20px;opacity:.85;margin-inline-start:6px}
-#lap{position:absolute;top:22px;left:22px;text-align:left;font-weight:600;font-size:18px;line-height:1.35;font-variant-numeric:tabular-nums}
-#map{position:absolute;left:18px;bottom:18px;width:150px;height:196px}
-#gun{position:absolute;right:22px;bottom:20px;display:flex;align-items:center;gap:14px;transition:opacity .2s;opacity:0}
-#gun.on{opacity:1}#gun b{font-size:24px;font-weight:800;display:block;line-height:1.2}#gun small{font-size:14px;opacity:.9}
-.key{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 10px;background:var(--cream);color:var(--ink);border-radius:6px;box-shadow:0 4px 0 #a89b80;font-weight:800;font-size:15px;text-shadow:none;direction:ltr}
-#say{position:fixed;inset-inline:0;top:22%;text-align:center;font-weight:800;font-size:clamp(30px,5vw,60px);line-height:1.15;text-shadow:0 3px 18px #000c;opacity:0;transform:scale(1.25);transition:.16s;pointer-events:none}#say.on{opacity:1;transform:none}
-#speed{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-weight:800;font-size:30px;font-variant-numeric:tabular-nums}#speed small{font-size:13px;font-weight:600;margin-inline-start:5px}
-.card{position:fixed;inset:0;display:grid;align-content:end;justify-items:start;padding:clamp(20px,5vw,64px);background:linear-gradient(75deg,#0000 30%,#100c08d9 78%)}
-.card h1{margin:0 0 4px;font-size:clamp(40px,6.4vw,84px);font-weight:800;line-height:1.05}.card p{margin:0 0 22px;max-width:44ch;font-size:17px}
-.keys{display:grid;grid-template-columns:auto auto auto auto;gap:14px 26px;margin:0 0 28px;align-items:center;justify-content:start;font-size:15px}.keys>div{display:flex;align-items:center;gap:10px}.keys .key{min-width:36px;height:36px;font-size:14px}
-button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
-.tape{padding:13px 44px;background:var(--red);font-weight:800;font-size:23px;transform:rotate(-1.2deg);clip-path:polygon(0 6%,2% 30%,0 52%,1.5% 78%,0 100%,99% 96%,100% 70%,98.6% 46%,100% 22%,99% 0)}.tape:hover{filter:brightness(1.12)}.tape:active{filter:brightness(.88)}button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
-#res{border-collapse:collapse;margin:0 0 22px;font-size:17px;font-variant-numeric:tabular-nums}#res td{padding:5px 0 5px 26px}#res tr.me{font-weight:800;color:#ffd9a0}
-#load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;background:#14110e;font-weight:800;font-size:22px;text-align:center}#lb{width:240px;height:6px;background:#3a3129}#lf{height:100%;width:0;background:var(--red)}
-#touch{position:fixed;inset:0;display:none;touch-action:none}#touch button{position:absolute;border-radius:12px;background:#1c1712b8;border:2px solid #f3ead48c;font-weight:800;touch-action:none}#tg{right:18px;bottom:26px;width:104px;height:150px;font-size:20px}#tb{right:134px;bottom:26px;width:80px;height:84px}#tf{right:18px;bottom:192px;width:104px;height:76px;background:var(--red)!important}
-.coarse #touch{display:block}.coarse #map{bottom:auto;top:84px;width:92px;height:120px}.coarse #gun{bottom:284px}.coarse #gun .key,.coarse .keys{display:none}.coarse #speed{left:22px;transform:none}
-@media(max-width:760px){.keys{grid-template-columns:auto auto}}
-@media(max-height:560px){.card h1{font-size:36px}.card p{margin-bottom:12px}.keys{gap:8px 20px;margin-bottom:14px}}
-@media(prefers-reduced-motion:reduce){#say{transition:none}}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid var(--tur);outline-offset:3px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+/* the number plate: every fact about you is stamped on one */
+.plate{position:relative;background:linear-gradient(176deg,#fbf3e2,#e6d9bd);color:var(--ink);border-radius:9px;box-shadow:inset 0 0 0 3px #17120f,inset 0 0 0 5px #fff6,0 3px 0 #0006,0 10px 26px #0005;font-weight:900}
+.plate:before,.plate:after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8d2c4,#5e574c);box-shadow:0 0 0 1px #0005}.plate:before{left:9px}.plate:after{right:9px}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 5px #000b,0 0 2px #0008}
+#place{position:absolute;top:20px;inset-inline-start:22px;padding:6px 28px;display:flex;align-items:baseline;gap:5px;text-shadow:none;line-height:1;direction:ltr}[dir=rtl] #place{inset-inline:auto 22px}#place b{font-size:58px;letter-spacing:-2px}#place span{font-size:23px;opacity:.62}
+#lap{position:absolute;top:22px;inset-inline-end:24px;text-align:end;font-weight:700;font-size:21px;line-height:1.25}#lap b{font-weight:900;font-size:30px}
+#map{position:absolute;inset-inline-start:20px;bottom:18px;width:156px;height:150px;opacity:.94}
+#dash{position:absolute;inset-inline-end:24px;bottom:20px;width:236px;display:grid;gap:8px}
+#speed{display:flex;align-items:baseline;justify-content:flex-end;gap:8px;font-weight:900;font-size:62px;line-height:.9;letter-spacing:-2px;direction:ltr}#speed small{font-size:15px;font-weight:700;letter-spacing:0}
+.bar{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:14px;font-weight:700}.bar i{display:block;height:11px;background:#1209;box-shadow:0 0 0 1.5px #0007;position:relative;overflow:hidden;border-radius:2px}.bar i u{position:absolute;inset-block:0;inset-inline-start:0;width:100%;background:var(--cream);transform-origin:left}[dir=rtl] .bar i u{transform-origin:right}
+#arm u{-webkit-mask:repeating-linear-gradient(90deg,#000 0 19px,#0000 19px 21px);mask:repeating-linear-gradient(90deg,#000 0 19px,#0000 19px 21px)}#heat u{background:linear-gradient(90deg,#f6c04a,#ff5a12 65%,#ff1f05)}[dir=rtl] #heat u{background:linear-gradient(270deg,#f6c04a,#ff5a12 65%,#ff1f05)}#heat.hot i{animation:bl .28s steps(2) infinite}@keyframes bl{50%{background:#ff2a08}}
+#tiers{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);display:flex;gap:7px;opacity:0;transition:opacity .15s;direction:ltr}#tiers.on{opacity:1}#tiers i{width:58px;height:12px;background:#120b;box-shadow:0 0 0 1.5px #0008;transform:skewX(-22deg);overflow:hidden}#tiers u{display:block;height:100%;transform-origin:left;transform:scaleX(0)}#tiers i:nth-child(1) u{background:#f4ead5}#tiers i:nth-child(2) u{background:var(--tur)}#tiers i:nth-child(3) u{background:#ff2f7d}
+#aim{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;opacity:0;transition:opacity .12s}#aim.on{opacity:1}
+#say{position:fixed;inset-inline:0;top:19%;text-align:center;font-weight:900;font-size:clamp(34px,6vw,76px);line-height:1.05;text-shadow:0 3px 0 #0007,0 6px 28px #000a;opacity:0;transform:scale(1.22);transition:opacity .14s,transform .14s;pointer-events:none}#say.on{opacity:1;transform:none}#say.sm{font-size:clamp(20px,2.7vw,32px)}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 110px 10px #d0200fd0}
+.card{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:16px;padding:clamp(18px,4.4vw,56px);background:linear-gradient(0deg,#170d14e8 0,#170d1499 34%,#0000 66%)}
+.card h1{margin:0;font-size:clamp(46px,8.4vw,116px);font-weight:900;line-height:.92;letter-spacing:-.035em}[dir=rtl] .card h1{letter-spacing:0;line-height:1.08}.card p{margin:0;max-width:54ch;font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center}
+.go{padding:14px 58px;font-size:30px;line-height:1.1;transition:transform .12s}.go:hover{transform:translateY(-2px)}.go:active{transform:translateY(2px)}
+.keys{display:flex;flex-wrap:wrap;gap:10px 24px;font-size:15px}.keys div{display:flex;align-items:center;gap:8px}.k{display:inline-grid;place-items:center;min-width:34px;height:32px;padding:0 9px;border-radius:6px;background:#17120fcc;box-shadow:inset 0 0 0 1.5px #f4ead580;font-weight:700;font-size:14px;direction:ltr}
+#lang{position:fixed;top:18px;inset-inline-end:22px;z-index:5;padding:0 18px;font-weight:700;font-size:17px;background:#17120fb0;border-radius:8px;box-shadow:inset 0 0 0 1.5px #f4ead566}
+#note{font-size:15px;opacity:.86}
+#res{border-spacing:0;font-size:18px;font-weight:700;margin-inline:-14px}#res td{padding:5px 14px}#res tr.me{color:#ffcf6b}#res td:first-child{font-weight:900}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:14px;background:#2a0f22;font-weight:700;font-size:20px;text-align:center;z-index:9}#lb{width:260px;height:8px;background:#0005}#lf{height:100%;width:0;background:linear-gradient(90deg,#cf1264,#f0a21a)}
+#touch{position:fixed;inset:0;display:none;touch-action:none;direction:ltr}#touch div,#touch button{position:absolute;touch-action:none;border-radius:16px;background:#17120f80;box-shadow:inset 0 0 0 2px #f4ead570;font-weight:900;display:grid;place-items:center;text-align:center}#tg{right:16px;bottom:16px;width:112px;height:206px}#tg span:first-child{align-self:start;padding-top:16px}#tg span:last-child{align-self:end;padding-bottom:18px}#tg.d{background:#cf1264a0}#tf{right:144px;bottom:30px;width:104px;height:104px;border-radius:50%!important;background:#cf1264b0!important}#tb{right:158px;bottom:148px;width:76px;height:58px}
+.coarse #touch{display:block}.coarse .keys,.coarse #speed small{display:none}.coarse #dash{bottom:auto;top:20px;inset-inline:146px auto;width:168px;gap:5px}.coarse #speed{font-size:30px;justify-content:flex-start}[dir=rtl] .coarse #speed{justify-content:flex-end}.coarse .bar{font-size:12px}.coarse .bar i{height:8px}.coarse #say{top:30%;font-size:34px}.coarse #map{bottom:auto;top:104px;width:92px;height:88px}[dir=rtl] .coarse #map{inset-inline:auto 20px}.coarse #tiers{bottom:18px}
+#turn{display:none}@media(orientation:portrait){.coarse #turn{display:grid;position:fixed;inset:0;place-content:center;background:#2a0f22;z-index:20;font-size:24px;font-weight:900;text-align:center;padding:30px}}
+@media(max-height:420px){.card{padding:14px 18px}.card h1{font-size:34px!important}.card p{font-size:13px!important}.keys{font-size:12px!important;gap:4px 12px!important}.k{height:26px;min-width:28px}.go{padding:6px 34px!important;font-size:19px!important}}
+@media(max-height:620px){.card{gap:10px}.card h1{font-size:52px}.card p{font-size:15px}.go{padding:9px 44px;font-size:23px}#place b{font-size:40px}.keys{font-size:13px;gap:6px 16px}}
+@media(max-width:700px){#dash{width:170px}#speed{font-size:44px}#map{width:112px;height:108px}}
+@media(prefers-reduced-motion:reduce){#say{transition:none}#heat.hot i{animation:none;background:#ff2a08}}
 </style></head><body>
-<canvas id="view" aria-label="سباق عربيات صغيرة مسلحة جوه ورشة"></canvas>
-<div id="hud" hidden><div id="place"></div><div id="lap"></div><canvas id="map" width="300" height="392"></canvas><div id="speed"></div><div id="gun"><span class="key">Space</span><div><b id="gn"></b><small id="gd"></small></div></div></div>
-<div id="touch" hidden><button id="tg">بنزين</button><button id="tb">فرامل</button><button id="tf">اضرب</button></div>
-<div id="say" role="status"></div>
-<div class="card" id="start" hidden><h1>لفّة الورشة</h1><p>3 لفات، 6 عربيات. عدّي على السلاح المرمي في السكة يركب على سقفك لوحده، واضرب بيه اللي قدامك.</p>
-<div class="keys"><div><span class="key">↑</span>بنزين</div><div><span class="key">↓</span>فرامل ورجوع لورا</div><div><span class="key">←</span><span class="key">→</span>يمين وشمال</div><div><span class="key">Space</span>اضرب</div><div><span class="key">Shift</span><span class="key">Z</span>فرملة يد وتفحيط</div><div><span class="key">R</span>رجّعني للسكة</div><div><span class="key">C</span>غيّر الكاميرا</div><div><span class="key">P</span>إيقاف <span class="key">M</span>صوت</div></div>
-<button class="tape" id="go">دوس بنزين</button></div>
-<div class="card" id="pause" hidden><h1>وقفنا</h1><p>P عشان تكمّل، أو Enter عشان تبدأ من الأول.</p><button class="tape" id="cont">كمّل</button></div>
-<div class="card" id="end" hidden><h1 id="endT"></h1><table id="res"></table><button class="tape" id="again">سباق تاني</button></div>
-<div id="load"><span id="lt">بنفتح الورشة…</span><div id="lb"><div id="lf"></div></div></div>
+<canvas id="view" aria-label="Tiny armed cars racing through a yard of dye powder"></canvas>
+<div id="hurt"></div>
+<div id="hud" hidden><div id="place" class="plate"><b id="pl"></b><span id="pn"></span></div><div id="lap"><span data-t="lap"></span> <b class="num" id="ln"></b><br><span class="num" id="tm"></span></div><canvas id="map" width="312" height="300"></canvas>
+<div id="dash"><div id="speed"><span class="num" id="sp"></span><small data-t="kmh"></small></div><div class="bar" id="arm"><span data-t="armour"></span><i><u></u></i></div><div class="bar" id="heat"><span data-t="gun"></span><i><u></u></i></div></div>
+<div id="tiers"><i><u></u></i><i><u></u></i><i><u></u></i></div><svg id="aim" viewBox="0 0 58 58" fill="none" stroke-width="3"><path stroke="#000a" stroke-width="6" d="M4 16V4h12M42 4h12v12M54 42v12H42M16 54H4V42"/><path id="ab" stroke="#f4ead5" d="M4 16V4h12M42 4h12v12M54 42v12H42M16 54H4V42"/><path id="ah" stroke="#ff3a0c" stroke-width="4" d="M10 50H48" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg></div>
+<div id="touch" hidden><div id="tg"><span data-t="tdrift"></span><span data-t="tgas"></span></div><button id="tb" data-t="tbrake"></button><button id="tf" data-t="tfire"></button></div>
+<div id="say" role="status"></div><button id="lang" hidden></button>
+<div class="card" id="start" hidden><h1 data-t="title"></h1><p data-t="how"></p><div class="keys" id="keys"></div><div class="row"><button class="plate go" id="go" data-t="race"></button><span id="note" data-t="note"></span></div></div>
+<div class="card" id="pause" hidden><h1 data-t="paused"></h1><div class="keys" id="keys2"></div><div class="row"><button class="plate go" id="cont" data-t="resume"></button><button class="k" id="rest" data-t="restart"></button></div></div>
+<div class="card" id="end" hidden><h1 id="endT"></h1><p id="endP"></p><table id="res"></table><button class="plate go" id="again" data-t="again"></button></div>
+<div id="load"><span id="lt">Mixing the colours</span><div id="lb"><div id="lf"></div></div></div><div id="turn" data-t="turn"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"}}</script>
 <script type="module" src="./main.js"></script>
 </body></html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>لفّة الورشة</title>
+<meta name="claude:search" content="A playable 3D armed racing prototype in Egyptian Arabic for Mac and PC: tiny realistic Egyptian microbuses and taxis race three laps round a giant car workshop, over a plank ramp, across an inspection pit and through an exhaust pipe, picking up a spark plug, burnt oil and air horns that bolt onto the roof. Full keyboard controls: drive, reverse, handbrake drift, fire. Tiny cars battle race game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap">
+<meta property="og:type" content="website"><meta property="og:title" content="لفّة الورشة"><meta property="og:description" content="سباق ميكروباصات مسلّحة قد كف الإيد جوه ورشة. 3 لفات، والبوجيه بيطير."><meta property="og:url" content="https://amirmhmdart.github.io/laffet-el-warsha/"><meta property="og:image" content="https://amirmhmdart.github.io/laffet-el-warsha/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--red:#c1281c;--cream:#f3ead4;--ink:#1c1712;--teal:#0f4f5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#14110e;color:var(--cream);font:400 16px/1.5 Alexandria,"Segoe UI",Tahoma,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 6px #000a}
+#place{position:absolute;top:18px;right:22px;font-weight:800;line-height:1}#place b{font-size:64px}#place span{font-size:20px;opacity:.85;margin-inline-start:6px}
+#lap{position:absolute;top:22px;left:22px;text-align:left;font-weight:600;font-size:18px;line-height:1.35;font-variant-numeric:tabular-nums}
+#map{position:absolute;left:18px;bottom:18px;width:150px;height:196px}
+#gun{position:absolute;right:22px;bottom:20px;display:flex;align-items:center;gap:14px;transition:opacity .2s;opacity:0}
+#gun.on{opacity:1}#gun b{font-size:24px;font-weight:800;display:block;line-height:1.2}#gun small{font-size:14px;opacity:.9}
+.key{display:inline-grid;place-items:center;min-width:40px;height:40px;padding:0 10px;background:var(--cream);color:var(--ink);border-radius:6px;box-shadow:0 4px 0 #a89b80;font-weight:800;font-size:15px;text-shadow:none;direction:ltr}
+#say{position:fixed;inset-inline:0;top:22%;text-align:center;font-weight:800;font-size:clamp(30px,5vw,60px);line-height:1.15;text-shadow:0 3px 18px #000c;opacity:0;transform:scale(1.25);transition:.16s;pointer-events:none}#say.on{opacity:1;transform:none}
+#speed{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-weight:800;font-size:30px;font-variant-numeric:tabular-nums}#speed small{font-size:13px;font-weight:600;margin-inline-start:5px}
+.card{position:fixed;inset:0;display:grid;align-content:end;justify-items:start;padding:clamp(20px,5vw,64px);background:linear-gradient(75deg,#0000 30%,#100c08d9 78%)}
+.card h1{margin:0 0 4px;font-size:clamp(40px,6.4vw,84px);font-weight:800;line-height:1.05}.card p{margin:0 0 22px;max-width:44ch;font-size:17px}
+.keys{display:grid;grid-template-columns:auto auto auto auto;gap:14px 26px;margin:0 0 28px;align-items:center;justify-content:start;font-size:15px}.keys>div{display:flex;align-items:center;gap:10px}.keys .key{min-width:36px;height:36px;font-size:14px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px}
+.tape{padding:13px 44px;background:var(--red);font-weight:800;font-size:23px;transform:rotate(-1.2deg);clip-path:polygon(0 6%,2% 30%,0 52%,1.5% 78%,0 100%,99% 96%,100% 70%,98.6% 46%,100% 22%,99% 0)}.tape:hover{filter:brightness(1.12)}.tape:active{filter:brightness(.88)}button:focus-visible{outline:3px solid var(--cream);outline-offset:3px}
+#res{border-collapse:collapse;margin:0 0 22px;font-size:17px;font-variant-numeric:tabular-nums}#res td{padding:5px 0 5px 26px}#res tr.me{font-weight:800;color:#ffd9a0}
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:12px;background:#14110e;font-weight:800;font-size:22px;text-align:center}#lb{width:240px;height:6px;background:#3a3129}#lf{height:100%;width:0;background:var(--red)}
+#touch{position:fixed;inset:0;display:none;touch-action:none}#touch button{position:absolute;border-radius:12px;background:#1c1712b8;border:2px solid #f3ead48c;font-weight:800;touch-action:none}#tg{right:18px;bottom:26px;width:104px;height:150px;font-size:20px}#tb{right:134px;bottom:26px;width:80px;height:84px}#tf{right:18px;bottom:192px;width:104px;height:76px;background:var(--red)!important}
+.coarse #touch{display:block}.coarse #map{bottom:auto;top:84px;width:92px;height:120px}.coarse #gun{bottom:284px}.coarse #gun .key,.coarse .keys{display:none}.coarse #speed{left:22px;transform:none}
+@media(max-width:760px){.keys{grid-template-columns:auto auto}}
+@media(max-height:560px){.card h1{font-size:36px}.card p{margin-bottom:12px}.keys{gap:8px 20px;margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){#say{transition:none}}
+</style></head><body>
+<canvas id="view" aria-label="سباق عربيات صغيرة مسلحة جوه ورشة"></canvas>
+<div id="hud" hidden><div id="place"></div><div id="lap"></div><canvas id="map" width="300" height="392"></canvas><div id="speed"></div><div id="gun"><span class="key">Space</span><div><b id="gn"></b><small id="gd"></small></div></div></div>
+<div id="touch" hidden><button id="tg">بنزين</button><button id="tb">فرامل</button><button id="tf">اضرب</button></div>
+<div id="say" role="status"></div>
+<div class="card" id="start" hidden><h1>لفّة الورشة</h1><p>3 لفات، 6 عربيات. عدّي على السلاح المرمي في السكة يركب على سقفك لوحده، واضرب بيه اللي قدامك.</p>
+<div class="keys"><div><span class="key">↑</span>بنزين</div><div><span class="key">↓</span>فرامل ورجوع لورا</div><div><span class="key">←</span><span class="key">→</span>يمين وشمال</div><div><span class="key">Space</span>اضرب</div><div><span class="key">Shift</span><span class="key">Z</span>فرملة يد وتفحيط</div><div><span class="key">R</span>رجّعني للسكة</div><div><span class="key">C</span>غيّر الكاميرا</div><div><span class="key">P</span>إيقاف <span class="key">M</span>صوت</div></div>
+<button class="tape" id="go">دوس بنزين</button></div>
+<div class="card" id="pause" hidden><h1>وقفنا</h1><p>P عشان تكمّل، أو Enter عشان تبدأ من الأول.</p><button class="tape" id="cont">كمّل</button></div>
+<div class="card" id="end" hidden><h1 id="endT"></h1><table id="res"></table><button class="tape" id="again">سباق تاني</button></div>
+<div id="load"><span id="lt">بنفتح الورشة…</span><div id="lb"><div id="lf"></div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"}}</script>
+<script type="module" src="./main.js"></script>
+</body></html>

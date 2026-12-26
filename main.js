@@ -36,18 +36,27 @@ const NAME = ['إنت', 'التاكسي الأبيض', 'الميكروباص ا�
 
 // ---------- loading
 const bar = (() => { let n = 0, all = 1; return { set: k => all = k, add: () => { n++; $('lf').style.width = Math.min(100, n / all * 100) + '%'; } }; })();
-const J = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); }), texL = new THREE.TextureLoader();
-const load = async (u, srgb = true, flip = false, rep = false) => { const t = await texL.loadAsync(u); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = flip; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; bar.add(); return t; };
-const unzip = async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
+// every file comes through here: a few at a time, and one that stops moving is asked for again
+let busy = 0; const line = [];
+const get = async u => {
+  if (busy >= 6) await new Promise(k => line.push(k)); else busy++;
+  try { for (let n = 0; ; n++) { const c = new AbortController(); let t; const alive = () => { clearTimeout(t); t = setTimeout(() => c.abort(), 9000 + n * 5000); };
+    try { alive(); const r = await fetch(n ? u + '?again=' + n : u, { signal: c.signal }); if (!r.ok) throw new Error(u + ' ' + r.status); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); alive(); } return new Blob(parts, { type: /png$/.test(u) ? 'image/png' : /jpg$/.test(u) ? 'image/jpeg' : '' }); }
+    catch (e) { if (n >= 5) throw e; await new Promise(k => setTimeout(k, 400 * (n + 1))); } finally { clearTimeout(t); } } }
+  finally { const next = line.shift(); if (next) next(); else busy--; } };
+const pic = async (u, use) => { const o = URL.createObjectURL(await get(u)); try { return await use(o); } finally { URL.revokeObjectURL(o); } };
+const J = async u => JSON.parse(await (await get(u)).text()), texL = new THREE.TextureLoader();
+const load = async (u, srgb = true, flip = false, rep = false) => { const t = await pic(u, o => texL.loadAsync(o)); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = flip; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; bar.add(); return t; };
+const unzip = async u => { return new Response((await get(u)).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); };
 const glb = async u => { const g = await new GLTFLoader().parseAsync(await unzip(u.replace('.glb', '.bin')), ''); bar.add(); return g.scene; };
 
 async function boot() {
   const [track, meta, mb, mt] = await Promise.all([J('./track.json'), J('./world/meta.json'), J('./world/bus.json'), J('./world/taxi.json')]); setTrack(track); const mats = Object.entries(meta.mats), rm = T.room; bar.set(16 + mats.length + NAMES.length); const tx = {}, raw = {};
   const [wg, bg, tg, gg, hdr, own, props, floor, detail, bj, tj] = await Promise.all([glb('./world/world.glb'), glb('./world/bus.glb'), glb('./world/taxi.glb'), glb('./world/weapons.glb'), unzip('./world/env.bin').then(b => { const d = new HDRLoader().parse(b), t = new THREE.DataTexture(d.data, d.width, d.height, THREE.RGBAFormat, d.type); t.flipY = true; t.minFilter = t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.LinearSRGBColorSpace; t.needsUpdate = true; return t; }), load('./world/own.jpg'), load('./world/props.jpg'), load('./world/floor.jpg', true, true), load('./world/detail.jpg', false, false, true), load('./world/bus.jpg'), load('./world/taxi.jpg'),
-    ...mats.map(async ([n, m]) => { if (m.map) tx[n] = await load(`./world/t_${n}.jpg`, true, false, true); if (m.nor) tx['n' + n] = await load(`./world/n_${n}.jpg`, false, false, true); }), ...NAMES.map(async n => { raw[n] = await (await fetch(`./snd/${n}.m4a`)).arrayBuffer(); bar.add(); })]); snd = new Sound(raw);
+    ...mats.map(async ([n, m]) => { if (m.map) tx[n] = await load(`./world/t_${n}.jpg`, true, false, true); if (m.nor) tx['n' + n] = await load(`./world/n_${n}.jpg`, false, false, true); }), ...NAMES.map(async n => { raw[n] = await (await get(`./snd/${n}.m4a`)).arrayBuffer(); bar.add(); })]); snd = new Sound(raw);
   hdr.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromEquirectangular(hdr).texture; scene.environmentIntensity = .9;
   // light on the floor, for everything that moves; surfaces above the floor get their own patch
-  const im = await new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = './world/probe.png'; }), cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0); const sx = cv.width / (rm.x1 - rm.x0), sy = cv.height / (rm.y1 - rm.y0), box = (r, c) => { cx.fillStyle = c; cx.fillRect((r.x0 - rm.x0) * sx, cv.height - (r.y1 - rm.y0) * sy, (r.x1 - r.x0) * sx, (r.y1 - r.y0) * sy); };
+  const im = await pic('./world/probe.png', o => new Promise((k, x) => { const i = new Image(); i.onload = () => k(i); i.onerror = x; i.src = o; })), cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0); const sx = cv.width / (rm.x1 - rm.x0), sy = cv.height / (rm.y1 - rm.y0), box = (r, c) => { cx.fillStyle = c; cx.fillRect((r.x0 - rm.x0) * sx, cv.height - (r.y1 - rm.y0) * sy, (r.x1 - r.x0) * sx, (r.y1 - r.y0) * sy); };
   const px = (x, y) => { const d = cx.getImageData(clamp(Math.round((x - rm.x0) * sx), 0, cv.width - 1), clamp(Math.round(cv.height - (y - rm.y0) * sy), 0, cv.height - 1), 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; };
   cx.filter = 'blur(2px)'; box(T.pit, px(T.pit.x0 - 8, T.pit.y0 + 40)); cx.filter = 'none'; for (const [r, n] of [[T.ramp, 6], [T.deck, 5]]) for (let i = 0; i < n; i++) { const a = r.y0 + (r.y1 - r.y0) * i / n; box({ ...r, y0: a, y1: a + (r.y1 - r.y0) / n + .5 }, px(r.x0 - 5, a)); }
   const pt = P0.tex.value = new THREE.CanvasTexture(cv); pt.colorSpace = THREE.SRGBColorSpace; pt.minFilter = THREE.LinearFilter; pt.generateMipmaps = false; P0.S.value = meta.probe; P0.box.value.set(rm.x0, rm.y0, rm.x1 - rm.x0, rm.y1 - rm.y0);

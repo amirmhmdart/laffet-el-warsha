@@ -37,11 +37,12 @@ const NAME = ['إنت', 'التاكسي الأبيض', 'الميكروباص ا�
 // ---------- loading
 const bar = (() => { let n = 0, all = 1; return { set: k => all = k, add: () => { n++; $('lf').style.width = Math.min(100, n / all * 100) + '%'; } }; })();
 // every file comes through here: a few at a time, and one that stops moving is asked for again
+const FAST = location.hostname.endsWith('.github.io') ? 'https://cdn.jsdelivr.net/gh/amirmhmdart/laffet-el-warsha@a3fffbe801cc51f75f3eee4d892f8ed1a643d28b/' : './';
 let busy = 0; const line = [];
 const get = async u => {
   if (busy >= 6) await new Promise(k => line.push(k)); else busy++;
   try { for (let n = 0; ; n++) { const c = new AbortController(); let t; const alive = () => { clearTimeout(t); t = setTimeout(() => c.abort(), 9000 + n * 5000); };
-    try { alive(); const r = await fetch(n ? u + '?again=' + n : u, { signal: c.signal }); if (!r.ok) throw new Error(u + ' ' + r.status); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); alive(); } return new Blob(parts, { type: /png$/.test(u) ? 'image/png' : /jpg$/.test(u) ? 'image/jpeg' : '' }); }
+    try { alive(); const r = await fetch(n % 2 ? u + '?again=' + n : FAST + u.slice(2), { signal: c.signal }); if (!r.ok) throw new Error(u + ' ' + r.status); const rd = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); alive(); } return new Blob(parts, { type: /png$/.test(u) ? 'image/png' : /jpg$/.test(u) ? 'image/jpeg' : '' }); }
     catch (e) { if (n >= 5) throw e; await new Promise(k => setTimeout(k, 400 * (n + 1))); } finally { clearTimeout(t); } } }
   finally { const next = line.shift(); if (next) next(); else busy--; } };
 const pic = async (u, use) => { const o = URL.createObjectURL(await get(u)); try { return await use(o); } finally { URL.revokeObjectURL(o); } };

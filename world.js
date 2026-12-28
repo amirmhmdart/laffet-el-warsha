@@ -29,7 +29,7 @@ vec4 lumps( vec2 p ) { vec2 c = floor( p ), f = fract( p ); float d = 9., d2 = 9
   vec2 q = vW.xz; vec3 V = cameraPosition - vW, N = normalize( vNn ), n = N; float dn = length( V ), far = smoothstep( 130., 30., dn ), rough = 1., f0 = 0., so = 1.;
   float fs = fixedSun( vW + vec3( 0., .35, 0. ) ), lv = fs > .01 ? liveCloth( vW + vec3( 0., .3, 0. ) ) * liveCars( vW + uSun * .10 ) : 1.; vec3 am = ambAt( vW ), bare = texture2D( uBare, gUv( vW ) ).rgb; vec4 pa = texture2D( uPaint, gUv( vW ) );
 #if KIND == 0
-  float d1 = texture2D( uDet, q / 31. ).r - .5; diffuseColor.rgb *= 1. + d1 * .42; float g0 = gh( q ); vec2 gr2 = vec2( gh( q + vec2( .16, 0. ) ) - g0, gh( q + vec2( 0., .16 ) ) - g0 ) / .16 * .55 * far; diffuseColor.rgb *= clamp( 1. + ( g0 - 1.3 ) * .62 * far, .5, 1.5 ); n = normalize( N + vec3( -gr2.x, 0., -gr2.y ) );
+  float d1 = texture2D( uDet, q / 31. ).r - .5; diffuseColor.rgb *= 1. + d1 * .42; float g0 = gh( q ); vec2 gr2 = vec2( gh( q + vec2( .16, 0. ) ) - g0, gh( q + vec2( 0., .16 ) ) - g0 ) / .16 * .36 * far; diffuseColor.rgb *= clamp( 1. + ( g0 - 1.3 ) * .30 * far, .78, 1.25 ); n = normalize( N + vec3( -gr2.x, 0., -gr2.y ) );
   { float u0 = max( dot( N, uSun ), .08 ), u1 = clamp( dot( n, uSun ) / u0, .12, 2.1 ); vec3 sh = uSunC * uBn / ( am + uSunC * uBn ); diffuseColor.rgb *= mix( vec3( 1. ), vec3( u1 ), sh * fs ); diffuseColor.rgb *= 1. + ( n.y - N.y ) * .5; }
   float gr = clamp( .55 + g0 * .42, .4, 1.6 );
 #elif KIND == 1

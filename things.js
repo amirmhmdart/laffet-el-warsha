@@ -1,14 +1,15 @@
 // What is loose in every place: it rolls, swings, slides, breaks, and pushes back. Rules only, no pictures.
 import { T, L, at, land, locate, clamp, lerp, wrap } from './track.js';
 // size, weight against a one-kilo car, bounce, how fast it stops
-export const BODY = { tennis: { r: 3.3, m: .13, e: .70, stop: .22 }, beach: { r: 16, m: .16, e: .55, stop: .55 }, spool: { r: 3.8, m: .20, e: .30, stop: .30 }, orange: { r: 3.9, m: .24, e: .28, stop: .42 }, lime: { r: 2.8, m: .14, e: .30, stop: .45 }, pome: { r: 4.4, m: .30, e: .22, stop: .5 }, ice: { r: 3.9, m: .42, e: .20, stop: .16, slide: 1 } };
+export const BODY = { ball: { r: 3.1, m: .42, e: .36, stop: .14 }, tennis: { r: 3.3, m: .13, e: .70, stop: .22 }, beach: { r: 16, m: .16, e: .55, stop: .55 }, spool: { r: 3.8, m: .20, e: .30, stop: .30 }, orange: { r: 3.9, m: .24, e: .28, stop: .42 }, lime: { r: 2.8, m: .14, e: .30, stop: .45 }, pome: { r: 4.4, m: .30, e: .22, stop: .5 }, ice: { r: 3.9, m: .42, e: .20, stop: .16, slide: 1 } };
 // s: how far round the lap (0 to 1). side: which edge it comes from, 1 is the driver's right
 export const LOOSE = {
   dye: { roll: [{ s: .245, side: -1, k: 'spool', n: 3 }, { s: .52, side: 1, k: 'spool', n: 3 }, { s: .885, side: -1, k: 'spool', n: 2 }], swing: [{ s: .36, A: .78, w: 2.25 }, { s: .665, A: .70, w: 2.05 }], pots: [{ s: .155, d: [-.62, .1, .72] }, { s: .43, d: [-.75, -.2, .62] }, { s: .60, d: [.0, .7] }, { s: .955, d: [-.7, .55] }] },
   pool: { roll: [{ s: .13, side: 1, k: 'tennis', n: 3, high: 1 }, { s: .47, side: -1, k: 'tennis', n: 2, high: 1 }, { s: .655, side: 1, k: 'tennis', n: 3, high: 1 }], wind: [{ s: .30, k: 'beach' }, { s: .93, k: 'beach' }], robot: [{ s: .565, v: 12 }, { s: .20, v: 10 }], rest: [] },
-  ice: { roll: [{ s: .115, side: -1, k: 'orange', n: 4 }, { s: .225, side: 1, k: 'orange', n: 4 }, { s: .43, side: -1, k: 'pome', n: 3 }, { s: .70, side: -1, k: 'orange', n: 4 }, { s: .93, side: -1, k: 'lime', n: 5 }], rest: [{ s: .06, d: [-.5, .7], k: 'ice' }, { s: .33, d: [.1, -.8], k: 'ice' }, { s: .56, d: [.6, -.3], k: 'ice' }, { s: .615, d: [-.6], k: 'ice' }, { s: .87, d: [.55, -.65], k: 'ice' }] } };
+  ice: { roll: [{ s: .115, side: -1, k: 'orange', n: 4 }, { s: .225, side: 1, k: 'orange', n: 4 }, { s: .43, side: -1, k: 'pome', n: 3 }, { s: .70, side: -1, k: 'orange', n: 4 }, { s: .93, side: -1, k: 'lime', n: 5 }], rest: [{ s: .06, d: [-.5, .7], k: 'ice' }, { s: .33, d: [.1, -.8], k: 'ice' }, { s: .56, d: [.6, -.3], k: 'ice' }, { s: .615, d: [-.6], k: 'ice' }, { s: .87, d: [.55, -.65], k: 'ice' }] },
+  shop: { roll: [{ s: .155, side: 1, k: 'ball', n: 3 }, { s: .475, side: -1, k: 'ball', n: 3 }, { s: .72, side: 1, k: 'ball', n: 4 }], swing: [{ s: .345, A: .74, w: 2.0 }, { s: .60, A: .78, w: 2.25 }], pots: [{ s: .11, d: [-.68, .3] }, { s: .42, d: [.55, -.1] }, { s: .69, d: [-.6, .1, .74] }, { s: .90, d: [.65] }] } };
 // painted strips that throw you forward. Each one lies where it costs something to reach: the long outside line, or right behind what swings
-export const STRIPS = { dye: [{ s: .095, d: .98 }, { s: .383, d: .05 }, { s: .80, d: .98 }], pool: [{ s: .105, d: .98 }, { s: .585, d: -.55 }, { s: .80, d: .98 }], ice: [{ s: .10, d: .98 }, { s: .35, d: .72 }, { s: .80, d: .98 }] };
+export const STRIPS = { dye: [{ s: .095, d: .98 }, { s: .383, d: .05 }, { s: .80, d: .98 }], pool: [{ s: .105, d: .98 }, { s: .585, d: -.55 }, { s: .80, d: .98 }], ice: [{ s: .10, d: .98 }, { s: .35, d: .72 }, { s: .80, d: .98 }], shop: [{ s: .075, d: .98 }, { s: .52, d: -.90 }, { s: .82, d: .98 }] };
 const POT = 4.4, SACK = 8.2, BOTR = 7.6;
 export class Loose {
   constructor(g, geo) {

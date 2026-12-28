@@ -1,12 +1,12 @@
 // Rules: tyres, weight, drift, guns, heat, things found on the road, night, rivals. No graphics in here, so it can move to Unity as it is.
-import { T, L, CUTS, cutAt, cutPt, at, bend, locate, land, ground, solid, onRamp, clamp, lerp, wrap, EDGE } from './track.js'; import { tune, fresh, GEAR, KINDS, IDS } from './spec.js'; import { Loose, STRIPS } from './things.js';
+import { T, L, CUTS, cutAt, cutPt, lampSpots, at, bend, locate, land, ground, solid, onRamp, clamp, lerp, wrap, EDGE } from './track.js'; import { tune, fresh, GEAR, KINDS, IDS } from './spec.js'; import { Loose, STRIPS } from './things.js';
 export const DT = 1 / 120, LAPS = 3, G = 66, VBOOST = 116, HOLD = 104, TIER = [.5, 1.15, 1.9], BOOST = [.55, .95, 1.5];
 // how hard a tyre pushes back for the angle it is dragged at: grows, peaks near ten degrees, then lets go a little
 const tyre = a => Math.sin(1.42 * Math.atan(9 * a));
 // how much the car looks after a person: 0 nothing, 1 a little, 2 all of it
 const HELP = [0, .55, 1];
 // the soft ways through: speed with a push behind you, and without one
-const SOFT = { dye: [31, 9], pool: [80, 24], ice: [58, 17] };
+const SOFT = { dye: [31, 9], pool: [80, 24], ice: [58, 17], shop: [74, 22] };
 class Car {
   constructor(i, k, build) { Object.assign(this, { i, k, player: i === 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, r: 0, ax: 0, ay: 0, steer: 0, wheel: 0, gas: 0, hand: 0, drift: 0, slip: 0, charge: 0, tier: 0, back: false, s: 0, d: 0, lane: 0, skill: 1, ground: true, air: 0, boost: 0, spin: 0, spinDir: 1, spin0: 1, safe: 0, blink: 0, slide: 0, hitT: 0, landed: 0, done: 0, wrecks: 0, wrecked: 0, stuck: 0, bank: 0, wood: 0, trig: 0, heat: 0, hot: 0, gunT: 0, aim: 0, tg: null, arm: 100, hurtT: 0, burst: 0, driftTime: 0, bestDrift: 0, driftAll: 0, hits: 0, side: 1, gear: 1, shift: 0, wet: 0, bag: [], use: 0, useT: 0, shield: 0, dead: 0, pull: null, lamp: 1, seenT: 0, found: 0 }); const t = tune(k, build); this.c = t.c; this.g = t.g; this.g.hw = t.c.hw; this.g.hl = t.c.hl; if (t.g.back) this.aim = Math.PI; }
   get speed() { return Math.hypot(this.vx, this.vy); }
@@ -16,8 +16,8 @@ export class Game {
   // o: cars [{k, build}], night, level: how strong the rivals are
   constructor(o = {}, seed = 7) {
     this.r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) this.r(); this.t = 0; this.state = 'ready'; this.count = 3; this.events = []; this.shots = []; this.traps = []; this.assist = HELP[o.help ?? 2]; this.S0 = T.start * T.step; this.night = o.night || 0; this.geo = o.geo; this.level = o.level || 0; this.A = HOLD * (T.grip || 1); const list = o.cars || ['stiletto', 'tuk', 'brick', 'crab', 'mule', 'sweeper'].map(k => ({ k })), n = list.length;
-    this.cars = list.map((q, i) => { const c = new Car(i, q.k, q.build || fresh()), g = (i + 4) % n; c.s = this.S0 - 9 - 13 * Math.floor(g / 2); const p = at(c.s), e = g % 2 ? 7 : -7; c.x = p.x + Math.cos(p.h) * e; c.y = p.y - Math.sin(p.h) * e; c.z = land(c.x, c.y); c.yaw = p.h; c.lane = [0, -.7, .6, -.25, .8, .2][i % 6]; c.skill = i ? [.715, .75, .785, .815, .845][(i - 1) % 5] + .022 * this.level - ({ dye: .04, ice: .035 }[o.geo] || 0) : 1; return c; });
-    this.player = this.cars[0]; this.loose = new Loose(this, o.geo); this.water = T.water ? T.water.z0 : -1e3;
+    this.cars = list.map((q, i) => { const c = new Car(i, q.k, q.build || fresh()), g = (i + 4) % n; c.s = this.S0 - 9 - 13 * Math.floor(g / 2); const p = at(c.s), e = g % 2 ? 7 : -7; c.x = p.x + Math.cos(p.h) * e; c.y = p.y - Math.sin(p.h) * e; c.z = land(c.x, c.y); c.yaw = p.h; c.lane = [0, -.7, .6, -.25, .8, .2][i % 6]; if (q.foe) { c.foe = q.foe; c.bag = [q.foe]; } c.skill = i ? [.715, .75, .785, .815, .845][(i - 1) % 5] + .022 * this.level - ({ dye: .04, ice: .035 }[o.geo] || 0) : 1; return c; });
+    this.player = this.cars[0]; this.goo = []; this.junk = []; this.lamps = o.night ? lampSpots(8, this.S0).map(q => ({ ...q, r: 48, on: 1, t: 0, k: 6.5, c: o.geo === 'ice' ? [1, .62, .30] : o.geo === 'pool' ? [1, .74, .42] : [1, .70, .38] })) : []; this.loose = new Loose(this, o.geo); this.water = T.water ? T.water.z0 : -1e3;
     // rows of three across the road, clear of the start and of the ramp
     // one row always lies a little before the way through and always has nitro in it: that is the ticket
     this.strips = (STRIPS[o.geo] || []).map((q, i) => { const s = this.S0 + q.s * L, p = at(s), e = q.d * p.w; return { i, s, x: p.x + Math.cos(p.h) * e, y: p.y - Math.sin(p.h) * e, h: p.h, u: e / p.wb, hot: 0 }; }); const gate = CUTS.map(q => ((q.a - 165 - this.S0) % L + L) % L), rows = [0, 1, 2, 3, 4].map(k => L * (k + .45) / 5); for (const q of gate) { let b = 0; rows.forEach((r, k) => { if (Math.abs(r - q) < Math.abs(rows[b] - q)) b = k; }); rows[b] = q; }
@@ -67,12 +67,12 @@ export class Game {
   }
   look(c, q) { const dx = q.x - c.x, dy = q.y - c.y; return Math.abs(wrap(Math.atan2(dx, dy) - c.yaw)) < .6; }
   move(c, dt) {
-    for (const k of ['boost', 'spin', 'safe', 'blink', 'hitT', 'hurtT', 'shift', 'shield', 'dead', 'seenT', 'warn']) c[k] = Math.max(0, (c[k] || 0) - dt);
+    for (const k of ['boost', 'spin', 'safe', 'blink', 'hitT', 'hurtT', 'shift', 'shield', 'dead', 'seenT', 'warn', 'jolt']) c[k] = Math.max(0, (c[k] || 0) - dt);
     const P = this.player, C = c.c, here = this.find(c, c.x, c.y), v = c.speed, edge = here.d < 0 ? here.eL : here.eR, auto = !c.player || this.auto || c.done, hp = auto ? 0 : this.assist; c.kind_ = .07 * (1 - .55 * hp); c.s = here.s; c.d = here.d; const out = Math.abs(here.d) - here.w; c.bank = clamp((out + 2) / Math.max(edge, 6), 0, 1);
-    const fx0 = Math.sin(c.yaw), fy0 = Math.cos(c.yaw), u = c.vx * fx0 + c.vy * fy0, w = c.vx * fy0 - c.vy * fx0; c.back = u < -1; let top = C.top * c.skill; if (!c.player && !c.done) top *= clamp(1 + (P.s - c.s) * .0012, .77, 1.07); if (c.boost > 0) top = VBOOST; if (c.done) top *= .55; if (c.spin || c.dead) top = 0; if (c.cut) { const q = SOFT[this.geo] || SOFT.ice; top = c.boost > 0 ? q[0] : q[1]; c.boost = Math.max(0, c.boost - dt * .25); } top *= 1 - (T.soft ?? .30) * c.bank;
+    const fx0 = Math.sin(c.yaw), fy0 = Math.cos(c.yaw), u = c.vx * fx0 + c.vy * fy0, w = c.vx * fy0 - c.vy * fx0; c.back = u < -1; let top = C.top * c.skill; if (!c.player && !c.done) top *= clamp(1 + (P.s - c.s) * .0012, .77, 1.07); if (c.boost > 0) top = VBOOST; if (c.done) top *= .55; if (c.boost > 0 && c.glue > .15) { c.glue = 0; this.ev('free', c); } c.glue = Math.max(0, (c.glue || 0) - dt * .42); top *= (1 - .17 * Math.min(1.8, c.glue)) * (c.jolt > 0 ? .82 : 1); if (c.spin || c.dead) top = 0; if (c.cut) { const q = SOFT[this.geo] || SOFT.ice; top = c.boost > 0 ? q[0] : q[1]; c.boost = Math.max(0, c.boost - dt * .25); } top *= 1 - (T.soft ?? .30) * c.bank;
     // water over the floor drags at the wheels
     const deep = T.water && here.x !== null && c.x < T.water.x1 ? clamp(this.water - c.z, 0, 4) : 0; if (deep > .35 && !c.wet) this.ev('splash', c, v); c.wet = deep > .35 ? deep : 0; top *= 1 - .13 * Math.min(3.4, c.wet);
-    c.loose = c.ground ? this.loose.slip(c) : 1; const A = this.A * (1 + .15 * hp) * C.grip * c.loose * (1 - .10 * Math.min(1, c.wet)) * (1 - .15 * c.bank * (T.soft ?? .3) / .3), h2o = c.wet * 9, go = (c.gas > 0 || c.boost > 0) && !c.spin && !c.dead, rev = c.gas < 0 && !c.spin;
+    c.loose = c.ground ? this.loose.slip(c) : 1; const A = this.A * (1 + .15 * hp) * C.grip * c.loose * (1 - .10 * Math.min(1, c.wet)) * (1 - .07 * Math.min(1.8, c.glue)) * (1 - .15 * c.bank * (T.soft ?? .3) / .3), h2o = c.wet * 9, go = (c.gas > 0 || c.boost > 0) && !c.spin && !c.dead, rev = c.gas < 0 && !c.spin;
     // gears: a short lift of the pull at every change, which the body and the sound both show
     const TG = [.27, .50, .76, 9]; if (u > C.top * TG[c.gear - 1] && c.gear < 4) { c.gear++; c.shift = .11; } else if (c.gear > 1 && u < C.top * TG[c.gear - 2] * .80) c.gear--;
     // ---- drift: hold it and the back steps out; steering in tightens the arc, steering out opens it
@@ -122,7 +122,7 @@ export class Game {
     else { if (c.ground && !wood && !c.wood) c.vz = Math.min(c.vz, 13); c.vz -= G * dt; c.z += c.vz * dt; c.ground = false; c.wood = 0; c.air += dt; }
     if (c.ground && c.speed < 6 && c.gas > 0 && !c.spin && !c.dead) c.stuck += dt; else c.stuck = Math.max(0, c.stuck - dt * .6); c.x = nx; c.y = ny; if (c.stuck > 1.8 - .7 * hp) this.respawn(c);
     if (!c.done && c.s > this.S0 + L * LAPS) { c.done = this.t; c.place = this.rank(c); this.ev('finish', c); if (c.player) this.state = 'over'; }
-    const lp = Math.floor((c.s - this.S0) / L); if (lp > (c.lp ?? 0)) { c.lp = lp; if (lp < LAPS) this.ev('lap', c, lp + 1); }
+    const lp = Math.floor((c.s - this.S0) / L); if (lp > (c.lp ?? 0)) { c.lp = lp; if (lp < LAPS) this.ev('lap', c, lp + 1); if (c.foe && !c.bag.length) c.bag.push(c.foe); }
   }
   respawn(c) { c.cut = null; c.want = null; const s = c.s + 4, p = at(s); Object.assign(c, { s, x: p.x, y: p.y, z: land(p.x, p.y) + 7, yaw: p.h, r: 0, vx: Math.sin(p.h) * 36, vy: Math.cos(p.h) * 36, vz: 0, spin: 0, blink: 1.2, safe: 1.6, stuck: 0, boost: 0, drift: 0, pull: null, ground: false }); this.ev('respawn', c); }
   // two bodies with weight: the blow turns them as well as pushing them
@@ -132,16 +132,54 @@ export class Game {
     if (-rel > 7) { const tw = (c, sx, sy, k) => { const f = clamp((sx * Math.sin(c.yaw) + sy * Math.cos(c.yaw)) / c.g.hl, -1, 1), s = sx * 0 + (nx * Math.cos(c.yaw) - ny * Math.sin(c.yaw)) * k; c.r = clamp(c.r + f * s * kick * (c.kind_ || .07) * .785, -3.4, 3.4); }; tw(a, dx, dy, -m); tw(b, -dx, -dy, 1 - m); if (!a.hitT) { a.hitT = b.hitT = .25; this.ev('bump', a, b, -rel); if (-rel > 26) { this.hurt(a, b, -rel * .22 * m * 2, 'ram'); this.hurt(b, a, -rel * .22 * (1 - m) * 2, 'ram'); } } }
   }
   // ---- night: how far away q can be picked out by c
-  seen(q) { return !this.night ? 1 : (q.lamp && !q.dead) || q.seenT > 0 ? 1 : .30; }
+  seen(q) { return !this.night ? 1 : this.lamps.length && this.dim(q) < 1 && !(q.lamp && !q.dead) ? .22 : this.dim(q) * ((q.lamp && !q.dead) || q.seenT > 0 ? 1 : .30); }
   // ---- guns. Firing heats the barrel, drifting pulls cold air through it; an overheated gun locks until it cools
   gun(c, dt) {
     c.gunT -= dt; c.heat = Math.max(0, c.heat - dt * (c.drift && c.ground ? .62 : c.trig && !c.hot ? .05 : .17)); if (c.hot && c.heat < .28) { c.hot = 0; this.ev('ready', c); } const base = c.g.back ? Math.PI : 0;
     if ((c.look_ = (c.look_ || 0) - dt) < 0) { c.look_ = .08; const cone = c.drift ? 1.0 : c.g.back ? .55 : .40; let best = 1e9, tg = null; for (const q of this.cars) { if (q === c || q.done || q.blink || q.safe > .9) continue; const dx = q.x - c.x, dy = q.y - c.y, d = Math.hypot(dx, dy); if (d > c.g.reach * this.seen(q) || d < 5) continue; const e = Math.abs(wrap(Math.atan2(dx, dy) - c.yaw - base)); if (e > cone) continue; let clear = true; for (let k = .2; k < .95 && clear; k += .15) if (land(c.x + dx * k, c.y + dy * k) > lerp(c.z, q.z, k) + 2.6) clear = false; const w = d * (1 + e * 2.4) * (q === c.tg ? .75 : 1); if (clear && w < best) { best = w; tg = q; } } if (tg !== c.tg) { c.tg = tg; if (tg && c.player) this.ev('lock', c, tg); } }
-    let want = base; if (c.tg) { const q = c.tg, d = Math.hypot(q.x - c.x, q.y - c.y), t = d / c.g.speed; want = wrap(Math.atan2(q.x + (q.vx - c.vx) * t - c.x, q.y + (q.vy - c.vy) * t - c.y) - c.yaw); } c.aim = wrap(c.aim + clamp(wrap(want - c.aim), -7 * dt, 7 * dt));
-    if (!c.trig || c.hot || c.spin || c.dead || c.gunT > 0 || this.state !== 'race' || c.blink) return; c.gunT = 1 / c.g.rate(c.speed); c.heat += c.g.heat; c.side = -c.side; const a = c.yaw + c.aim, loose = c.g.spread * (c.player ? 1 : 2.2) * (c.tg?.drift ? (c.player ? 1.2 : 2.4) : 1), fw = Math.abs(c.c.fw), up = c.c.up, dark = this.night && !c.lamp && c.seenT <= 0 ? 1.5 : 1; c.seenT = 1.1;
-    for (let k = 0; k < c.g.n; k++) { const b = a + (this.r() + this.r() - 1) * loose * 1.6, q = c.tg, d = q ? Math.hypot(q.x - c.x, q.y - c.y) : 90, sp = c.g.speed, sx = c.x + Math.sin(a) * fw + Math.cos(a) * .16 * c.side, sy = c.y + Math.cos(a) * fw - Math.sin(a) * .16 * c.side, sz = c.z + up; this.shots.push({ kind: c.g.kind, x: sx, y: sy, z: sz, vx: Math.sin(b) * sp + c.vx, vy: Math.cos(b) * sp + c.vy, vz: (((q ? q.z : land(c.x + Math.sin(a) * 90, c.y + Math.cos(a) * 90)) + 1.3 - sz) / Math.max(d, 8) + (this.r() - .5) * loose) * sp, own: c, t: 0, dmg: c.g.dmg * dark, tg: c.g.kind === 'm' ? q : null, life: c.g.kind === 'm' ? 1.5 : .5, pierce: c.g.pierce || c.g.kind === 'r', hit: null }); }
-    this.ev('fire', c); if (c.heat >= 1) { c.heat = 1; c.hot = 1; this.ev('hot', c); }
+    let want = base; if (c.tg) { const q = c.tg, d = Math.hypot(q.x - c.x, q.y - c.y), t = d / c.g.speed; want = wrap(Math.atan2(q.x + (q.vx - c.vx) * t - c.x, q.y + (q.vy - c.vy) * t - c.y) - c.yaw); } c.aim = wrap(c.aim + clamp(wrap(want - c.aim), -(c.tell > 0 ? 1.1 : 7) * dt, (c.tell > 0 ? 1.1 : 7) * dt));
+    if (c.g.kind === 'v') this.suck(c, dt);
+    const K = c.g.kind, bad = c.hot || c.spin || c.dead || this.state !== 'race' || c.blink, fw = Math.abs(c.c.fw), up = c.c.up, a = c.yaw + c.aim;
+    // the heavy shot: a line of light for half a second, then the shot goes where the line lay
+    if (c.tell > 0) { c.tell -= dt; if (c.spin || c.dead || c.blink) { c.tell = 0; return; } if (c.tell > 0) return; c.tell = 0; this.shoot(c, a, fw, up); this.spent(c); return; }
+    // the wave: hold to wind it up. Let go early and it dies away
+    if (K === 'w') { if (c.trig && !bad && c.gunT <= 0) { c.wind = (c.wind || 0) + dt / c.g.wind; if (c.wind < 1) return; c.wind = 0; this.wave(c, a); this.spent(c); } else c.wind = Math.max(0, (c.wind || 0) - dt * 2.2); return; }
+    if (!c.trig || bad || c.gunT > 0) return; if (K === 'v' && c.ammo < 1) { if (c.player && !(c.dryT > this.t)) { c.dryT = this.t + 1.2; this.ev('dry', c); } return; }
+    if (K === 'r') { c.tell = c.g.tell; this.ev('tell', c); return; }
+    if (K === 'a') this.arc(c, a, fw, up); else this.shoot(c, a, fw, up); if (K === 'v') c.ammo--; this.spent(c);
   }
+  spent(c) { c.gunT = 1 / c.g.rate(c.speed); c.heat += c.g.heat; c.side = -c.side; c.seenT = 1.1; this.ev('fire', c); if (c.heat >= 1) { c.heat = 1; c.hot = 1; this.ev('hot', c); } }
+  dark(c) { return this.night && !c.lamp && c.seenT <= 0 ? 1.5 : 1; }
+  shoot(c, a, fw, up) {
+    const K = c.g.kind, loose = c.g.spread * (c.player ? 1 : 2.2) * (c.tg?.drift ? (c.player ? 1.2 : 2.4) : 1), dark = this.dark(c), lob = K === 'g' ? 1 : K === 'j' ? 1.3 : 0;
+    for (let k = 0; k < c.g.n; k++) { const fan = K === 'j' ? (k - (c.g.n - 1) / 2) * .085 : 0, b = a + fan + (this.r() + this.r() - 1) * loose * 1.6, q = c.tg, d = q ? Math.hypot(q.x - c.x, q.y - c.y) : K === 'j' ? 55 : 90, sp = c.g.speed * (lob ? .92 + this.r() * .16 : 1), sx = c.x + Math.sin(a) * fw + Math.cos(a) * .16 * c.side, sy = c.y + Math.cos(a) * fw - Math.sin(a) * .16 * c.side, sz = c.z + up, tf = d / sp; this.shots.push({ kind: K, x: sx, y: sy, z: sz, vx: Math.sin(b) * sp + c.vx, vy: Math.cos(b) * sp + c.vy, vz: (((q ? q.z : land(c.x + Math.sin(a) * d, c.y + Math.cos(a) * d)) + 1.3 - sz) / Math.max(d, 8) + (this.r() - .5) * loose) * sp + (lob ? G * .5 * tf : 0), g: lob ? G : 0, own: c, t: 0, dmg: c.g.dmg * dark, tg: K === 'm' ? q : null, lost: 0, glue: c.g.glue, life: K === 'm' ? 1.5 : lob ? 1.6 : .5, pierce: c.g.pierce || K === 'r', hit: null }); }
+  }
+  // lightning: straight to the nearest, then on to whoever drives close to that one
+  arc(c, a, fw, up) {
+    const P = [[c.x + Math.sin(a) * fw, c.y + Math.cos(a) * fw, c.z + up]]; let q = c.tg, dmg = c.g.dmg * this.dark(c), jumps = 1 + c.g.n + (c.g.pierce ? 1 : 0); const had = [c];
+    if (!q) { for (const p of this.pots()) { const d = Math.hypot(p.x - c.x, p.y - c.y); if (d < c.g.reach && Math.abs(wrap(Math.atan2(p.x - c.x, p.y - c.y) - a)) < .3) { P.push([p.x, p.y, p.z + 5]); this.loose.smash(p, c); break; } } if (P.length < 2) P.push([c.x + Math.sin(a) * 24, c.y + Math.cos(a) * 24, land(c.x + Math.sin(a) * 24, c.y + Math.cos(a) * 24) + .3]); this.zap(P[1], c); }
+    while (q && jumps-- > 0) { P.push([q.x, q.y, q.z + 1.6]); had.push(q); this.zap(P[P.length - 1], c); this.hurt(q, c, dmg, 'arc'); if (!q.shield) q.jolt = .25; dmg *= .62; let best = c.g.jump, n = null; for (const o of this.cars) { if (had.includes(o) || o.done || o.blink || o.safe) continue; const d = Math.hypot(o.x - q.x, o.y - q.y); if (d < best) { best = d; n = o; } } q = n; }
+    this.ev('arc', c, P);
+  }
+  pots() { return this.loose.pots.filter(p => p.on); }
+  // the wave: pushes cars, loose things, shots in the air and mines
+  wave(c, a) {
+    const R = c.g.reach, w = c.g.spread * (c.g.n > 1 ? 1.35 : 1), d0 = this.dark(c), hit = (x, y) => { const d = Math.hypot(x - c.x, y - c.y); return d < R && Math.abs(wrap(Math.atan2(x - c.x, y - c.y) - a)) < w + 3 / Math.max(d, 3) ? 1 - .55 * d / R : 0; };
+    for (const q of this.cars) { if (q === c || q.done || q.blink || Math.abs(q.z - c.z) > 9) continue; const f = hit(q.x, q.y); if (!f) continue; if (q.shield > 0) { this.ev('block', q, c); continue; } const d = Math.hypot(q.x - c.x, q.y - c.y) || 1, k = c.g.push * f / Math.sqrt(q.c.mass) * (q.safe ? .3 : 1); q.vx += (q.x - c.x) / d * k * .55 + Math.cos(q.yaw) * k * .55 * (Math.sin(q.i * 7 + this.t * 3) > 0 ? 1 : -1); q.vy += (q.y - c.y) / d * k * .55 - Math.sin(q.yaw) * k * .55 * (Math.sin(q.i * 7 + this.t * 3) > 0 ? 1 : -1); q.r += (this.r() < .5 ? -1 : 1) * 1.6 * f; q.boost *= .4; q.tell = 0; this.ev('shoved', q, c, f); this.hurt(q, c, c.g.dmg * f * d0, 'wave'); }
+    for (const b of this.loose.bodies) { const f = hit(b.x, b.y); if (f) { const d = Math.hypot(b.x - c.x, b.y - c.y) || 1; b.vx += (b.x - c.x) / d * 90 * f; b.vy += (b.y - c.y) / d * 90 * f; b.vz += 16 * f; } } for (const p of this.pots()) if (hit(p.x, p.y)) this.loose.smash(p, c); for (const m of this.traps) if (hit(m.x, m.y)) { m.dead = 1; this.ev('burst', m, .8); } for (const s of this.shots) if (s.own !== c && (s.kind === 'm' || s.kind === 'R' || s.kind === 'g' || s.kind === 'j') && hit(s.x, s.y)) { s.dead = 1; this.ev('burst', s, .3); }
+    for (const l of this.lamps) if (l.on && hit(l.x, l.y)) this.smash(l, c); this.ev('wave', c, a, w);
+  }
+  // the brushes: whatever lies in front of the mouth goes into the tank
+  suck(c, dt) {
+    if (c.ammo === undefined) c.ammo = c.g.start; const cap = c.g.cap * (c.g.pierce ? 1.3 : 1), was = c.ammo; if (c.ground && c.speed > 12) c.ammo = Math.min(cap, c.ammo + dt * .85); const fx = Math.sin(c.yaw), fy = Math.cos(c.yaw), near = (x, y, r) => { const dx = x - c.x, dy = y - c.y, f = dx * fx + dy * fy, l = dx * fy - dy * fx; return f > -2 && f < r + 6 && Math.abs(l) < r; };
+    for (const j of this.junk) if (!j.dead && j.t > .2 && near(j.x, j.y, 7)) { j.dead = 1; c.ammo = Math.min(cap, c.ammo + 3); this.ev('suck', c, j); } for (const g of this.goo) if (!g.dead && g.t > .3 && near(g.x, g.y, 7)) { g.dead = 1; c.ammo = Math.min(cap, c.ammo + 2); this.ev('suck', c, g); }
+    for (const b of this.loose.bodies) if (b.k !== 'beach' && !(b.suckT > this.t) && Math.abs(b.z - c.z) < 7 && near(b.x, b.y, 8)) { b.suckT = this.t + 4; c.ammo = Math.min(cap, c.ammo + 5); if (!b.keep) b.t = Math.max(b.t, 13); this.ev('suck', c, b); }
+    if (c.ammo >= 1 && was < 1 && c.player) this.ev('ready', c);
+  }
+  // lamps by the road: one good hit and it is dark there for a while. A lock does not reach far in the dark
+  zap(p, by) { for (const l of this.lamps) if (l.on && Math.hypot(l.x - p[0], l.y - p[1]) < 5) this.smash(l, by); }
+  smash(l, by) { l.on = 0; l.t = 26; this.ev('lampout', l, by); }
+  dim(q) { let k = 1; for (const l of this.lamps) if (!l.on) { const d = Math.hypot(q.x - l.x, q.y - l.y); if (d < l.r) k = Math.min(k, .45); } return k; }
   // ---- using what was found
   gearUse(c, dt) {
     if (!c.use || !c.bag.length || this.state !== 'race' || c.spin || c.blink || c.dead) { if (!c.use) c.useHeld = 0; return; } if (c.useHeld) return; c.useHeld = 1; const k = c.bag[0], fx = Math.sin(c.yaw), fy = Math.cos(c.yaw); let tg = null;
@@ -160,14 +198,19 @@ export class Game {
     for (const q of this.strips) { q.hot = Math.max(0, q.hot - dt); const s = Math.sin(q.h), k = Math.cos(q.h); for (const c of this.cars) if (c.ground && !c.spin && !c.dead && c.boost < .55 && !c.done) { const dx = c.x - q.x, dy = c.y - q.y; if (Math.abs(dx * s + dy * k) < 8 && Math.abs(dx * k - dy * s) < 4.4 + c.g.hw * .5 && c.vx * s + c.vy * k > 10) { c.boost = .85; q.hot = .5; this.ev('turbo', c, q); } } }
     for (const m of this.traps) { m.t += dt; if (m.t > 45) m.dead = 1; if (m.t < .55) continue; for (const c of this.cars) if (!c.blink && c.ground && Math.hypot(c.x - m.x, c.y - m.y) < 2.2 + c.g.hw) { m.dead = 1; this.ev('burst', m, 1); if (c.shield > 0) { this.ev('block', c, m.own); break; } this.hurt(c, m.own, 24, 'mine'); if (!c.spin && !c.safe) { c.drift = 0; c.boost = 0; c.spin = c.spin0 = .8; c.spinDir = this.r() < .5 ? -1 : 1; c.vx *= .6; c.vy *= .6; c.vz = 9; c.flat = 1; } break; } }
     this.traps = this.traps.filter(m => !m.dead);
+    for (const g of this.goo) { g.t += dt; if (g.t > 7) g.dead = 1; for (const c of this.cars) if (c.ground && !c.blink && !(c.boost > 0) && !(c === g.own && g.t < 1.5) && Math.hypot(c.x - g.x, c.y - g.y) < 3.4 + c.g.hw * .5) { if (c.shield > 0) continue; if ((c.glue || 0) < .5) this.ev('stuck', c, g); c.glue = Math.max(c.glue || 0, .75); } }
+    for (const j of this.junk) { j.t += dt; if (j.t > 9) j.dead = 1; for (const c of this.cars) if (!j.dead && c.ground && !c.blink && !(c === j.own && j.t < 1.5) && Math.hypot(c.x - j.x, c.y - j.y) < 1.8 + c.g.hw) { j.dead = 1; this.ev('crunch', c, j); if (c.shield > 0) break; this.hurt(c, j.own, 5, 'junk'); if (!c.safe) { c.vx *= .94; c.vy *= .94; c.r += (this.r() - .5) * 2.2; } } }
+    this.goo = this.goo.filter(g => !g.dead); this.junk = this.junk.filter(g => !g.dead); for (const l of this.lamps) if (!l.on && (l.t -= dt) <= 0) { l.on = 1; this.ev('lampon', l); }
   }
   fly(dt) {
     for (const s of this.shots) { s.t += dt;
+      if (s.g) s.vz -= s.g * dt; if (s.kind === 'm' && s.tg && (s.tg.drift || Math.abs(s.tg.r) > 1.35)) { s.lost += dt; if (s.lost > .22) { s.tg = null; this.ev('lost', s); } }
       if (s.tg && !s.tg.done) { const q = s.tg, d = Math.hypot(q.x - s.x, q.y - s.y), sp = s.kind === 'R' ? lerp(105, 165, clamp(s.t, 0, 1)) : 150, hv = Math.atan2(s.vx, s.vy), e = clamp(wrap(Math.atan2(q.x + q.vx * d / sp * .7 - s.x, q.y + q.vy * d / sp * .7 - s.y) - hv), -(s.kind === 'R' ? 3.1 : 2.3) * dt * (q.drift ? .6 : 1), (s.kind === 'R' ? 3.1 : 2.3) * dt * (q.drift ? .6 : 1)), v = lerp(Math.hypot(s.vx, s.vy), sp, 1 - Math.exp(-4 * dt)); s.vx = Math.sin(hv + e) * v; s.vy = Math.cos(hv + e) * v; const zt = Math.max(land(s.x, s.y) + 2.2, lerp(q.z + 1.4, land(s.x + s.vx * .08, s.y + s.vy * .08) + 3, clamp(d / 60, 0, 1))); s.vz = lerp(s.vz, (zt - s.z) * 6, 1 - Math.exp(-7 * dt)); }
       s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; const boom = s.kind === 'R' || s.kind === 'f' || s.kind === 'm';
-      for (const c of this.cars) if (c !== s.own && c !== s.hit && !c.blink && Math.abs(c.z + 1.3 - s.z) < 2.8) { const dx = s.x - c.x, dy = s.y - c.y, sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), al = (dx * sn + dy * cs) / (c.g.hl + .5 + (s.kind === 'r' ? 2.4 : 0)), ac = (dx * cs - dy * sn) / (c.g.hw + .5); if (al * al + ac * ac < 1.2) { if (s.pierce) s.hit = c; else s.dead = 1; if (boom) { this.ev('burst', s, s.kind === 'm' ? .45 : .8); const f = s.kind === 'm' ? 8 : 24; if (!c.shield) { c.vx += s.vx / 150 * f; c.vy += s.vy / 150 * f; c.r += (this.r() - .5) * f * .10; } } else this.ev('spang', s, c); this.hurt(c, s.own, s.dmg, 'shot'); if (s.dead) break; } }
+      for (const c of this.cars) if (c !== s.own && c !== s.hit && !c.blink && Math.abs(c.z + 1.3 - s.z) < 2.8) { const dx = s.x - c.x, dy = s.y - c.y, sn = Math.sin(c.yaw), cs = Math.cos(c.yaw), al = (dx * sn + dy * cs) / (c.g.hl + .5 + (s.kind === 'r' ? 2.4 : 0)), ac = (dx * cs - dy * sn) / (c.g.hw + .5); if (al * al + ac * ac < 1.2) { if (s.pierce) s.hit = c; else s.dead = 1; if (boom) { this.ev('burst', s, s.kind === 'm' ? .45 : .8); const f = s.kind === 'm' ? 8 : 24; if (!c.shield) { c.vx += s.vx / 150 * f; c.vy += s.vy / 150 * f; c.r += (this.r() - .5) * f * .10; } } else this.ev('spang', s, c); this.hurt(c, s.own, s.dmg, 'shot'); if (s.kind === 'g' && !c.shield && !c.safe) { if (!(c.glue > .3)) this.ev('stuck', c, s); c.glue = Math.min(1.8, (c.glue || 0) + s.glue); } if (s.kind === 'j' && !c.shield) c.r += (this.r() - .5) * 1.6; if (s.dead) break; } }
+      if (!s.dead) for (const l of this.lamps) if (l.on && Math.hypot(l.x - s.x, l.y - s.y) < 2.6 && s.z < l.z + 3) { this.smash(l, s.own); if (!s.pierce) s.dead = 1; }
       if (!s.dead && this.loose.shot(s) && !s.pierce) { s.dead = 1; if (boom) this.ev('burst', s, .6); } for (const m of this.traps) if (!s.dead && m.own !== s.own && Math.abs(s.z - m.z) < 2.6 && Math.hypot(s.x - m.x, s.y - m.y) < 2) { m.dead = 1; s.dead = 1; this.ev('burst', m, .8); }
-      if (!s.dead && s.z < land(s.x, s.y)) { s.dead = 1; this.ev(boom ? 'burst' : 'thud', s, .7); if (s.kind === 'f') for (const c of this.cars) { const d = Math.hypot(c.x - s.x, c.y - s.y); if (c !== s.own && d < 9) this.hurt(c, s.own, s.dmg * .5 * (1 - d / 9), 'shot'); } } if (s.t > (s.life || .5)) { s.dead = 1; if (boom) this.ev('burst', s, .5); } }
+      if (!s.dead && s.z < land(s.x, s.y)) { s.dead = 1; if (s.kind === 'g') { this.goo.push({ x: s.x, y: s.y, z: land(s.x, s.y), t: 0, own: s.own, rot: this.r() * 6.3 }); if (this.goo.length > 14) this.goo.shift(); this.ev('splat', s); } else if (s.kind === 'j') { if (this.r() < .6) { this.junk.push({ x: s.x, y: s.y, z: land(s.x, s.y), t: 0, own: s.own, rot: this.r() * 6.3 }); if (this.junk.length > 18) this.junk.shift(); } this.ev('clink', s); } else this.ev(boom ? 'burst' : 'thud', s, .7); if (s.kind === 'f') for (const c of this.cars) { const d = Math.hypot(c.x - s.x, c.y - s.y); if (c !== s.own && d < 9) this.hurt(c, s.own, s.dmg * .5 * (1 - d / 9), 'shot'); } } if (s.t > (s.life || .5)) { s.dead = 1; if (boom) this.ev('burst', s, .5); } }
     this.shots = this.shots.filter(s => !s.dead); for (const c of this.cars) if (!c.hurtT && c.arm < 100 && !c.spin) c.arm = Math.min(100, c.arm + 13 * dt);
   }
   // bullets eat armour. With none left the car spins out, loses the moment, and gets its armour back: nobody leaves the race

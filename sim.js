@@ -6,7 +6,7 @@ const tyre = a => Math.sin(1.42 * Math.atan(9 * a));
 // how much the car looks after a person: 0 nothing, 1 a little, 2 all of it
 const HELP = [0, .55, 1];
 // the soft ways through: speed with a push behind you, and without one
-const SOFT = { dye: [31, 9], pool: [80, 24], ice: [58, 17], shop: [74, 22] };
+const SOFT = { dye: [31, 9], pool: [80, 24], ice: [58, 17], shop: [74, 22], pin: [46, 13] };
 class Car {
   constructor(i, k, build) { Object.assign(this, { i, k, player: i === 0, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, yaw: 0, r: 0, ax: 0, ay: 0, steer: 0, wheel: 0, gas: 0, hand: 0, drift: 0, slip: 0, charge: 0, tier: 0, back: false, s: 0, d: 0, lane: 0, skill: 1, ground: true, air: 0, boost: 0, spin: 0, spinDir: 1, spin0: 1, safe: 0, blink: 0, slide: 0, hitT: 0, landed: 0, done: 0, wrecks: 0, wrecked: 0, stuck: 0, bank: 0, wood: 0, trig: 0, heat: 0, hot: 0, gunT: 0, aim: 0, tg: null, arm: 100, hurtT: 0, burst: 0, driftTime: 0, bestDrift: 0, driftAll: 0, hits: 0, side: 1, gear: 1, shift: 0, wet: 0, bag: [], use: 0, useT: 0, shield: 0, dead: 0, pull: null, lamp: 1, seenT: 0, found: 0 }); const t = tune(k, build); this.c = t.c; this.g = t.g; this.g.hw = t.c.hw; this.g.hl = t.c.hl; if (t.g.back) this.aim = Math.PI; }
   get speed() { return Math.hypot(this.vx, this.vy); }

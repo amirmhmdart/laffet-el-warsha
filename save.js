@@ -1,9 +1,9 @@
 // What you own and what it has learned. Kept on this device for now; an account can carry the same record later.
 import { CARS, IDS, MAPS, XP, MODS, COST, fresh, levelOf } from './spec.js'; import { clamp } from './track.js';
-export const OPEN = /(^|[#&?])all\b/.test(location.hash + location.search), KEY = OPEN ? 'garage-open' : 'garage-1'; export const PLACES = { dye: 0, ice: 0, pool: 250, pooln: 450, shop: 350 };
+export const OPEN = /(^|[#&?])all\b/.test(location.hash + location.search), KEY = OPEN ? 'garage-open' : 'garage-1'; export const PLACES = { dye: 0, ice: 0, pool: 250, pooln: 450, shop: 350, pin: 500 };
 const blank = () => ({ v: 1, scrap: OPEN ? 9999 : 0, own: IDS.filter(k => OPEN || !CARS[k].price), maps: Object.keys(MAPS).filter(m => OPEN || !PLACES[m]), cars: {}, car: 'stiletto', map: 'dye', races: 0, wins: 0, best: {}, learnt: 0, set: { help: 2, foe: 0, sound: 1, look: 0 } });
 export let S = blank(); try { const q = JSON.parse(localStorage.getItem(KEY)); if (q?.v === 1) S = { ...S, ...q, set: { ...S.set, ...q.set } }; } catch { }
-if (!CARS[S.car] || !S.own.includes(S.car)) S.car = 'stiletto'; if (!MAPS[S.map] || !S.maps.includes(S.map)) S.map = 'dye';
+if (OPEN) { S.own = [...IDS]; S.maps = Object.keys(MAPS); } if (!CARS[S.car] || !S.own.includes(S.car)) S.car = 'stiletto'; if (!MAPS[S.map] || !S.maps.includes(S.map)) S.map = 'dye';
 export const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { } };
 export const build = k => { const f = fresh(), q = S.cars[k] ||= f; q.mods = { ...f.mods, ...q.mods }; return q; };
 // the driver: everything every gun ever learned, added up

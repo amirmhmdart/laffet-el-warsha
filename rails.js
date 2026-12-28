@@ -1,7 +1,7 @@
 // Where to go, said without words: a rail with running light on both sides, boards before the bends, gates over the jump and the way through, lamps that can be shot out.
 import * as THREE from 'three'; import { U, LAY, MODE, lit, v3, SUNC } from './gfx.js'; import { T, L, N, STEP, CUTS, at, pt, land, cutPt, cutAt, locate, clamp, wrap } from './track.js';
 // one colour of edge for every place, never shared with anything else there
-export const EDGEC = { dye: '#00b9ff', pool: '#ff5a0a', pooln: '#ff5a0a', ice: '#ff1f3d', shop: '#ffa800' };
+export const EDGEC = { dye: '#00b9ff', pool: '#ff5a0a', pooln: '#ff5a0a', ice: '#ff1f3d', shop: '#ffa800', pin: '#19ffa0' };
 export const LEDS = { wrong: { value: 0 }, uT: U.uT, day: { value: 1 } };
 const FONT = s => `900 ${s}px Rubik, "Segoe UI", Tahoma, sans-serif`, lim = q => sd => q.w + (sd < 0 ? q.eL : q.eR);
 const DOT = `vec2 dots( vec2 uv, vec2 n, out float m ) { vec2 g = uv * n, c = ( floor( g ) + .5 ) / n; float w = max( fwidth( g.x ), fwidth( g.y ) ); m = mix( smoothstep( .47, .30, length( fract( g ) - .5 ) ), .62, smoothstep( .25, .7, w ) ); return c; }`;

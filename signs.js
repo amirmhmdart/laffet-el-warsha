@@ -1,5 +1,5 @@
 // What has to be read at a glance: badges over the finds, painted strips, arrows on the outside of bends, the banner over a way through.
-import * as THREE from 'three'; import { U, LAY, MODE, lit, v3, defs } from './gfx.js'; import { T, L, CUTS, at, bend, land, cutPt, locate, clamp, wrap, STEP } from './track.js'; import { icon } from './menu.js'; import { edges, railWords } from './rails.js';
+import * as THREE from 'three'; import { pinWords } from './pin.js'; import { U, LAY, MODE, lit, v3, defs } from './gfx.js'; import { T, L, CUTS, at, bend, land, cutPt, locate, clamp, wrap, STEP } from './track.js'; import { icon } from './menu.js'; import { edges, railWords } from './rails.js';
 export const TINT = { pod: '#ff3b1f', harpoon: '#ff9d0a', nitro: '#1f7dff', emp: '#a24bff', mine: '#f0217a', patch: '#1fc45c' };
 // a diamond hurts somebody, a circle helps you
 export const HURTS = { pod: 1, harpoon: 1, emp: 1, mine: 1, nitro: 0, patch: 0 };
@@ -9,7 +9,7 @@ export const plate = (x, k, s, cx, cy) => { x.save(); x.translate(cx, cy); x.beg
 async function draw(k) { const t = badges[k], c = t.image, x = c.getContext('2d'), im = await (t.pic ||= pic(k)); x.clearRect(0, 0, 320, 320); x.shadowColor = '#0009'; x.shadowBlur = 12; x.shadowOffsetY = 4; plate(x, k, 92, 160, 124); x.shadowColor = '#0000'; if (im) x.drawImage(im, 160 - 60, 124 - 60, 120, 120); const n = names[k] || ''; x.font = FONT; x.textAlign = 'center'; x.textBaseline = 'middle'; let s = 46; while (x.measureText(n).width > 300 && s > 24) { s -= 2; x.font = FONT.replace('46', s); } x.lineWidth = 11; x.lineJoin = 'round'; x.strokeStyle = '#16101e'; x.strokeText(n, 160, 282); x.fillStyle = '#fff'; x.fillText(n, 160, 282); t.needsUpdate = true; }
 export const badge = k => { if (!badges[k]) { const c = document.createElement('canvas'); c.width = c.height = 320; badges[k] = new THREE.CanvasTexture(c); badges[k].colorSpace = THREE.SRGBColorSpace; badges[k].anisotropy = 4; draw(k); } return badges[k]; };
 // the words change with the language
-export const words = M => { names = M.gear; railWords(M); for (const k in TINT) badge(k); for (const k in badges) draw(k); document.fonts?.ready.then(() => { for (const k in badges) draw(k); }); };
+export const words = M => { names = M.gear; railWords(M); pinWords(M); for (const k in TINT) badge(k); for (const k in badges) draw(k); document.fonts?.ready.then(() => { for (const k in badges) draw(k); }); };
 // one find: a coloured pool of light on the ground, a column, and the badge that always faces you
 const column = new THREE.CylinderGeometry(2.7, 3.5, 13, 28, 1, true).translate(0, 6.5, 0), disc = new THREE.RingGeometry(3.3, 4.5, 48).rotateX(-Math.PI / 2);
 export function find() {

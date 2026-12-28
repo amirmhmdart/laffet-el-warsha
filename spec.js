@@ -34,6 +34,6 @@ export function tune(k, b = fresh()) {
 // ---- things on the road. `lead` is how likely it is when the row is waiting for whoever is in front, `pack` for the ones chasing
 export const GEAR = { pod: { lead: .5, pack: 3 }, harpoon: { lead: .4, pack: 2.4 }, nitro: { lead: 1.6, pack: 2.6 }, emp: { lead: 1, pack: 1.6 }, mine: { lead: 3, pack: 1 }, patch: { lead: 2.6, pack: 1.6 } }, KINDS = Object.keys(GEAR);
 // ---- the places: shape, light, night
-export const MAPS = { dye: { geo: 'dye', night: 0 }, pool: { geo: 'pool', night: 0 }, ice: { geo: 'ice', night: 1 }, pooln: { geo: 'pool', night: 1 }, shop: { geo: 'shop', night: 1 } };
+export const MAPS = { dye: { geo: 'dye', night: 0 }, pool: { geo: 'pool', night: 0 }, ice: { geo: 'ice', night: 1 }, pooln: { geo: 'pool', night: 1 }, shop: { geo: 'shop', night: 1 }, pin: { geo: 'pin', night: 1 } };
 // what each car can be painted: body, second panel. Colours a workshop would really mix
 export const COAT = { stiletto: [['#7d0d14', '#0f5f64'], ['#c9c2b2', '#a3240f'], ['#23262b', '#d08a14']], tuk: [['#0d6f6a', '#d8cdb4'], ['#c2701a', '#e0d5bd'], ['#4a1130', '#c9b98f']], brick: [['#6d1c12', '#b9ad94'], ['#1c3b4d', '#c8bda4'], ['#3d4230', '#b0772a']], mule: [['#8f4a55', '#c9bda3'], ['#1f5560', '#c49a3a'], ['#8a5f1e', '#3f1f16']], crab: [['#b04a0e', '#1b1d1f'], ['#1d5c40', '#1b1d1f'], ['#bdb39c', '#7a1a14']], hexa: [['#3d3566', '#b88a22'], ['#a8a08c', '#8c2415'], ['#2c4329', '#b5802c']], sweeper: [['#b98212', '#23404d'], ['#b5ae9c', '#1d6a60'], ['#8e3349', '#2a203c']] };

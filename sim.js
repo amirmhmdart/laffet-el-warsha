@@ -1,6 +1,7 @@
 // Rules: tyres, weight, drift, guns, heat, things found on the road, night, rivals. No graphics in here, so it can move to Unity as it is.
 import { T, L, CUTS, cutAt, cutPt, lampSpots, at, bend, locate, land, ground, solid, onRamp, clamp, lerp, wrap, EDGE } from './track.js'; import { tune, fresh, GEAR, KINDS, IDS } from './spec.js'; import { Loose, STRIPS } from './things.js';
-export const DT = 1 / 120, LAPS = 3, G = 66, VBOOST = 116, HOLD = 104, TIER = [.5, 1.15, 1.9], BOOST = [.55, .95, 1.5];
+export let LAPS = 3; export const laps = n => LAPS = n;
+export const DT = 1 / 120,  G = 66, VBOOST = 116, HOLD = 104, TIER = [.5, 1.15, 1.9], BOOST = [.55, .95, 1.5];
 // how hard a tyre pushes back for the angle it is dragged at: grows, peaks near ten degrees, then lets go a little
 const tyre = a => Math.sin(1.42 * Math.atan(9 * a));
 // how much the car looks after a person: 0 nothing, 1 a little, 2 all of it
